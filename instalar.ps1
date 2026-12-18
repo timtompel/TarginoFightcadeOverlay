@@ -65,7 +65,8 @@ Write-Host "config.json gravado (FightCade: $pastaFC)"
 
 # 6) OBS: copia o script para a pasta de scripts do OBS, se existir
 $scriptsOBS = Join-Path $env:APPDATA 'obs-studio\scripts'
-if (Test-Path $scriptsOBS) {
+if (Test-Path (Join-Path $env:APPDATA 'obs-studio')) {
+  New-Item -ItemType Directory -Force -Path $scriptsOBS | Out-Null
   Copy-Item (Join-Path $destino 'targino-fightcade-overlay-obs.lua') $scriptsOBS -Force
   Write-Host "Script copiado para a pasta de scripts do OBS: $scriptsOBS" -ForegroundColor Green
 } else {
