@@ -224,7 +224,7 @@ while ($true) {
             $corpo = Montar-Diagnostico
             $tipo = 'text/plain; charset=utf-8'
         } elseif ($rota -match '^/tema-(sf3|mk|kof|samsho|sf2|garou|vsav|mvc|jojo|sfa|lastblade|realbout)\.jpg$') {
-            $caminhoTema = Join-Path $PSScriptRoot ($rota.TrimStart('/'))
+            $caminhoTema = Join-Path $PastaScript ($rota.TrimStart('/'))
             if (Test-Path $caminhoTema) {
                 $bytes = [System.IO.File]::ReadAllBytes($caminhoTema)
                 $tipo = 'image/jpeg'
@@ -233,7 +233,7 @@ while ($true) {
                 $tipo = 'text/plain; charset=utf-8'
             }
         } elseif ($rota -match '^/rank-[EDCBAS]\.png$') {
-            $caminhoRank = Join-Path $PSScriptRoot ($rota.TrimStart('/'))
+            $caminhoRank = Join-Path $PastaScript ($rota.TrimStart('/'))
             if (Test-Path $caminhoRank) {
                 $bytes = [System.IO.File]::ReadAllBytes($caminhoRank)
                 $tipo = 'image/png'
