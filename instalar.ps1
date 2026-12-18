@@ -85,7 +85,7 @@ Write-Host ''
 Write-Host 'Ligando a overlay e abrindo a demonstracao no navegador...'
 Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
 Start-Sleep -Seconds 1
-Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Command `\"Set-Location '$destino'; & .\servidor.ps1`\""
+Start-Process powershell -WindowStyle Hidden -WorkingDirectory $destino -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','.\servidor.ps1'
 Start-Sleep -Seconds 2
 Start-Process 'http://localhost:8765/?demo=1'
 Read-Host 'Pressione Enter para sair'
