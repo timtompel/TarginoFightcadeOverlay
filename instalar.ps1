@@ -27,23 +27,27 @@ if (-not (Test-Path (Join-Path $pastaFC 'emulator\fbneo'))) {
   Write-Host "Aviso: nao achei emulator\fbneo dentro de $pastaFC. Confira o caminho depois no config.json." -ForegroundColor Yellow
 }
 
-# 3) Baixa o projeto do GitHub
-$zipUrl = 'https://github.com/timtompel/TarginoFightcadeOverlay/archive/refs/heads/main.zip'
-$zipTmp = Join-Path $env:TEMP 'TarginoFightcadeOverlay-main.zip'
-Write-Host 'Baixando o projeto do GitHub...'
-try {
-  Invoke-WebRequest -Uri $zipUrl -OutFile $zipTmp -UseBasicParsing
-} catch {
-  Write-Host 'Nao consegui baixar. O repositorio pode estar privado ou sem internet.' -ForegroundColor Red
-  Write-Host 'Baixe o ZIP manualmente (Code > Download ZIP) e extraia em:' $destino
-  Read-Host 'Pressione Enter para sair'; exit 1
+# 3) Origem dos arquivos: pasta local (ZIP extraido) ou download do GitHub
+$origem = $null
+if ($PSScriptRoot -and (Test-Path (Join-Path $PSScriptRoot 'servidor.ps1'))) {
+  $origem = Get-Item $PSScriptRoot
+  Write-Host 'Usando os arquivos desta pasta (ZIP extraido).' -ForegroundColor Green
+} else {
+  $zipUrl = 'https://github.com/timtompel/TarginoFightcadeOverlay/archive/refs/heads/main.zip'
+  $zipTmp = Join-Path $env:TEMP 'TarginoFightcadeOverlay-main.zip'
+  Write-Host 'Baixando o projeto do GitHub...'
+  try {
+    Invoke-WebRequest -Uri $zipUrl -OutFile $zipTmp -UseBasicParsing
+  } catch {
+    Write-Host 'Nao consegui baixar. O repositorio pode estar privado ou sem internet.' -ForegroundColor Red
+    Write-Host 'Baixe o ZIP manualmente (Code > Download ZIP), extraia e rode o instalar.ps1 de dentro da pasta extraida.'
+    Read-Host 'Pressione Enter para sair'; exit 1
+  }
+  $extraTmp = Join-Path $env:TEMP 'targino-overlay-instalar'
+  if (Test-Path $extraTmp) { Remove-Item $extraTmp -Recurse -Force }
+  Expand-Archive -Path $zipTmp -DestinationPath $extraTmp -Force
+  $origem = Get-ChildItem $extraTmp -Directory | Select-Object -First 1
 }
-
-# 4) Extrai para o destino (preserva config.json existente)
-$extraTmp = Join-Path $env:TEMP 'targino-overlay-instalar'
-if (Test-Path $extraTmp) { Remove-Item $extraTmp -Recurse -Force }
-Expand-Archive -Path $zipTmp -DestinationPath $extraTmp -Force
-$origem = Get-ChildItem $extraTmp -Directory | Select-Object -First 1
 if (-not (Test-Path $destino)) { New-Item -ItemType Directory -Path $destino -Force | Out-Null }
 $configExistente = Join-Path $destino 'config.json'
 $temConfig = Test-Path $configExistente
