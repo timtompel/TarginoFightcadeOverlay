@@ -202,7 +202,7 @@ while ($true) {
     try {
         $cliente = $listener.AcceptTcpClient()
         $cliente.ReceiveTimeout = 3000
-        $cliente.SendTimeout = 3000
+        $cliente.SendTimeout = 15000
         $stream = $cliente.GetStream()
         $leitor = New-Object System.IO.StreamReader($stream)
         $linha = $leitor.ReadLine()
@@ -263,8 +263,14 @@ while ($true) {
         $cabecalho = "HTTP/1.1 200 OK`r`nContent-Type: $tipo`r`nContent-Length: $($bytes.Length)`r`nCache-Control: no-store`r`nConnection: close`r`n`r`n"
         $bytesCab = [System.Text.Encoding]::ASCII.GetBytes($cabecalho)
         $stream.Write($bytesCab, 0, $bytesCab.Length)
-        $stream.Write($bytes, 0, $bytes.Length)
+        $pos = 0
+        while ($pos -lt $bytes.Length) {
+            $pedaco = [Math]::Min(16384, $bytes.Length - $pos)
+            $stream.Write($bytes, $pos, $pedaco)
+            $pos += $pedaco
+        }
         $stream.Flush()
+        $stream.Close()
     } catch {
         # conexao caiu no meio: segue o jogo
     } finally {
