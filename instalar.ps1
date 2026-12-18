@@ -74,6 +74,19 @@ if (Test-Path (Join-Path $env:APPDATA 'obs-studio')) {
   Write-Host "  Ferramentas > Scripts > + > $destino\targino-fightcade-overlay-obs.lua"
 }
 
+
+# 7) Atalho liga/desliga na area de trabalho
+try {
+  $ws = New-Object -ComObject WScript.Shell
+  $lnk = $ws.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Targino FightCade Overlay.lnk'))
+  $lnk.TargetPath = 'powershell.exe'
+  $lnk.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$destino\ligar-desligar.ps1`""
+  $lnk.WorkingDirectory = $destino
+  $lnk.Description = 'Liga/desliga a Targino FightCade Overlay'
+  $lnk.Save()
+  Write-Host 'Atalho criado na area de trabalho: Targino FightCade Overlay' -ForegroundColor Green
+} catch { Write-Host 'Nao consegui criar o atalho na area de trabalho.' -ForegroundColor Yellow }
+
 Write-Host ''
 Write-Host '=== Pronto! ===' -ForegroundColor Cyan
 Write-Host 'Falta so ligar no OBS e no FightCade, uma unica vez:'
