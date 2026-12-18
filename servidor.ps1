@@ -19,6 +19,22 @@ if (Test-Path $ArquivoConfig) {
     }
 }
 
+function Ler-Imagem {
+    param([string]$Caminho)
+    $brutos = [System.IO.File]::ReadAllBytes($Caminho)
+    # Imagem de verdade comeca com a assinatura do formato (JPEG ou PNG).
+    if ($brutos.Length -ge 2 -and $brutos[0] -eq 0xFF -and $brutos[1] -eq 0xD8) { return $brutos }
+    if ($brutos.Length -ge 4 -and $brutos[0] -eq 0x89 -and $brutos[1] -eq 0x50 -and $brutos[2] -eq 0x4E -and $brutos[3] -eq 0x47) { return $brutos }
+    # Copias baixadas do GitHub podem vir como texto base64 da imagem.
+    # Nesse caso decodifica antes de entregar, para a arte abrir no OBS.
+    try {
+        $texto = [System.Text.Encoding]::ASCII.GetString($brutos).Trim()
+        return [System.Convert]::FromBase64String($texto)
+    } catch {
+        return $brutos
+    }
+}
+
 function Encontrar-PastaOverlay {
     $bases = @()
     if ($PastaConfigurada) { $bases += $PastaConfigurada }
@@ -226,7 +242,7 @@ while ($true) {
         } elseif ($rota -match '^/tema-(sf3|mk|kof|samsho|sf2|garou|vsav|mvc|jojo|sfa|lastblade|realbout)\.jpg$') {
             $caminhoTema = Join-Path $PastaScript ($rota.TrimStart('/'))
             if (Test-Path $caminhoTema) {
-                $bytes = [System.IO.File]::ReadAllBytes($caminhoTema)
+                $bytes = Ler-Imagem $caminhoTema
                 $tipo = 'image/jpeg'
             } else {
                 $corpo = 'sem tema'
@@ -235,7 +251,7 @@ while ($true) {
         } elseif ($rota -match '^/rank-[EDCBAS]\.png$') {
             $caminhoRank = Join-Path $PastaScript ($rota.TrimStart('/'))
             if (Test-Path $caminhoRank) {
-                $bytes = [System.IO.File]::ReadAllBytes($caminhoRank)
+                $bytes = Ler-Imagem $caminhoRank
                 $tipo = 'image/png'
             } else {
                 $corpo = 'sem rank'
