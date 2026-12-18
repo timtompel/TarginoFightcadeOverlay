@@ -10,7 +10,11 @@ Roda só no seu PC, sem instalar nada e sem administrador.
 
 ## Como usar (primeira vez)
 
-1. Extraia o ZIP numa pasta fixa (ex.: `D:\TarginoFightcadeOverlay`). Não deixe em Downloads.
+1. Baixe o projeto: no GitHub, botão verde **Code → Download ZIP**
+   (ou baixe o ZIP da versão mais recente em **Releases**, se houver).
+   Extraia numa pasta fixa (ex.: `D:\TarginoFightcadeOverlay`).
+   Se a pasta extraída tiver outro nome (ex.: `TarginoFightcadeOverlay-main`),
+   renomeie para `TarginoFightcadeOverlay`. Não deixe em Downloads.
 2. Abra o **PowerShell** e cole este bloco (troque a pasta se extraiu em outro lugar):
 
    ```powershell
