@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Targino FightCade Overlay</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 220px; overflow: hidden; background: transparent;
+    font-family: "Segoe UI", Arial, sans-serif; }
+  #barra { position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    width: 1600px; height: 134px; display: flex; align-items: stretch;
+opacity: 0; transform: translateX(-50%) translateY(-16px);
+    transition: opacity .8s ease, transform .8s ease; pointer-events: none; }
+  #barra.visivel { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .jogador { flex: 1; display: flex; align-items: center; gap: 18px; padding: 0 34px;
+    background: repeating-linear-gradient(115deg, rgba(255,255,255,.045) 0 14px, transparent 14px 28px), linear-gradient(135deg, var(--fundo1,#1b1030) 0%, var(--fundo2,#2a1650) 60%, var(--fundo1,#1b1030) 100%); transition: background .6s;
+    border-top: 3px solid #f5c542; border-bottom: 3px solid #f5c542; color: #fff;
+    min-width: 0; }
+  .jogador.p1 { clip-path: polygon(0 0, 100% 0, calc(100% - 34px) 100%, 0 100%);
+    border-left: 3px solid #f5c542; justify-content: flex-end; text-align: right; }
+  .jogador.p2 { clip-path: polygon(0 0, 100% 0, 100% 100%, 34px 100%);
+    border-right: 3px solid #f5c542; justify-content: flex-start; }
+  .jogador.vencendo { background: repeating-linear-gradient(115deg, rgba(255,255,255,.07) 0 14px, transparent 14px 28px), linear-gradient(135deg, var(--fundo2,#2a1650) 0%, var(--fundo3,#4a2380) 60%, var(--fundo2,#2a1650) 100%); }
+  .nome { width: 100%; max-width: 100%; font-size: 48px; font-weight: 800; letter-spacing: .5px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; text-transform: uppercase;
+    text-shadow: 0 2px 6px rgba(0,0,0,.7); }
+  .identidade { flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: center; min-width: 0; padding-bottom: 8px; }
+  .jogador.p1 .identidade { text-align: right; align-items: flex-end; }
+  .jogador.p2 .identidade { text-align: left; align-items: flex-start; }
+  .personagem { font-size: 23px; font-weight: 800; letter-spacing: 2px; color: #f5c542;
+    text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    text-shadow: 0 2px 5px rgba(0,0,0,.7); margin-top: 2px; }
+  .personagem:empty { display: none; }
+  .rank { flex: 0 0 auto; width: 88px; height: 88px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0; color: transparent; background: transparent center/contain no-repeat;
+    filter: drop-shadow(0 0 3px rgba(0,0,0,.95)) drop-shadow(0 0 10px rgba(0,0,0,.75)) drop-shadow(0 5px 8px rgba(0,0,0,.7)); }
+  .rank.S { background-image: url('rank-S.png'); }
+  .rank.A { background-image: url('rank-A.png'); }
+  .rank.B { background-image: url('rank-B.png'); }
+  .rank.C { background-image: url('rank-C.png'); }
+  .rank.D { background-image: url('rank-D.png'); }
+  .rank.E { background-image: url('rank-E.png'); }
+  .rank.oculto { display: none; }
+  .bandeira { flex: 0 0 auto; width: 68px; height: 47px; object-fit: cover;
+    border-radius: 6px; border: 2px solid rgba(255,255,255,.85);
+    box-shadow: 0 0 12px rgba(0,0,0,.5); background: rgba(255,255,255,.12);
+    filter: saturate(1.35) contrast(1.12) brightness(1.05) drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
+  .bandeira.oculta { display: none; }
+  #centro { flex: 0 0 355px; margin: 0 -18px; z-index: 2; display: flex;
+    flex-direction: column; align-items: center; justify-content: center; padding-bottom: 12px;
+    background: linear-gradient(180deg, var(--centro1,#14101f), var(--centro2,#241243)); transition: background .6s;
+    border: 3px solid #f5c542; color: #fff;
+    clip-path: polygon(34px 0, calc(100% - 34px) 0, 100% 100%, 0 100%); }
+  #placar { font-size: 60px; font-weight: 900; line-height: 1; letter-spacing: 2px; }
+  #placar .x { color: #f5c542; font-size: 52px; vertical-align: 6px; margin: 0 8px; }
+  #placar.pulso { animation: pulso .6s ease; }
+  @keyframes pulso { 0% { transform: scale(1); } 35% { transform: scale(1.18); } 100% { transform: scale(1); } }
+  #formato { font-size: 20px; font-weight: 700; letter-spacing: 4px; color: #f5c542;
+    text-transform: uppercase; margin-top: 4px; }
+  #vitoria { position: absolute; top: 148px; left: 50%; transform: translateX(-50%) scale(.9);
+    background: linear-gradient(135deg, #2a1650, #4a2380); color: #fff;
+    border: 3px solid #f5c542; border-radius: 14px; padding: 6px 36px;
+    font-size: 32px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase;
+    text-shadow: 0 2px 6px rgba(0,0,0,.7); box-shadow: 0 10px 26px rgba(0,0,0,.55);
+    opacity: 0; pointer-events: none; white-space: nowrap; }
+  #vitoria .rotulo { color: #f5c542; }
+  #vitoria.mostrar { animation: vitoria 2.6s ease forwards; }
+  @keyframes vitoria {
+    0% { opacity: 0; transform: translateX(-50%) scale(.85); }
+    12% { opacity: 1; transform: translateX(-50%) scale(1.04); }
+    20% { transform: translateX(-50%) scale(1); }
+    80% { opacity: 1; }
+    100% { opacity: 0; transform: translateX(-50%) scale(.97); }
+  }
+  #barra[data-tema="sf3"] { --fundo1:#0a1e3f; --fundo2:#123a7a; --fundo3:#1d5bbf; --centro1:#07142b; --centro2:#0f2c5c; }
+  #barra[data-tema="sf3"], #barra[data-tema="mk"], #barra[data-tema="kof"], #barra[data-tema="samsho"], #barra[data-tema="sf2"], #barra[data-tema="garou"], #barra[data-tema="vsav"], #barra[data-tema="mvc"], #barra[data-tema="jojo"], #barra[data-tema="sfa"], #barra[data-tema="lastblade"], #barra[data-tema="realbout"] {
+    background-size: 100% 100%; background-position: center; background-repeat: no-repeat; }
+  #barra[data-tema="sf3"] { background-image: url('tema-sf3.jpg'); }
+  #barra[data-tema="mk"] { background-image: url('tema-mk.jpg'); }
+  #barra[data-tema="kof"] { background-image: url('tema-kof.jpg'); }
+  #barra[data-tema="samsho"] { background-image: url('tema-samsho.jpg'); }
+  #barra[data-tema="sf2"] { background-image: url('tema-sf2.jpg'); }
+  #barra[data-tema="garou"] { background-image: url('tema-garou.jpg'); }
+  #barra[data-tema="vsav"] { background-image: url('tema-vsav.jpg'); }
+  #barra[data-tema="mvc"] { background-image: url('tema-mvc.jpg'); }
+  #barra[data-tema="jojo"] { background-image: url('tema-jojo.jpg'); }
+  #barra[data-tema="sfa"] { background-image: url('tema-sfa.jpg'); }
+  #barra[data-tema="lastblade"] { background-image: url('tema-lastblade.jpg'); }
+  #barra[data-tema="realbout"] { background-image: url('tema-realbout.jpg'); }
+  #barra[data-tema="sf3"] .jogador, #barra[data-tema="mk"] .jogador, #barra[data-tema="kof"] .jogador, #barra[data-tema="samsho"] .jogador, #barra[data-tema="sf2"] .jogador, #barra[data-tema="garou"] .jogador, #barra[data-tema="vsav"] .jogador, #barra[data-tema="mvc"] .jogador, #barra[data-tema="jojo"] .jogador, #barra[data-tema="sfa"] .jogador, #barra[data-tema="lastblade"] .jogador, #barra[data-tema="realbout"] .jogador,
+  #barra[data-tema="sf3"] #centro, #barra[data-tema="mk"] #centro, #barra[data-tema="kof"] #centro, #barra[data-tema="samsho"] #centro, #barra[data-tema="sf2"] #centro, #barra[data-tema="garou"] #centro, #barra[data-tema="vsav"] #centro, #barra[data-tema="mvc"] #centro, #barra[data-tema="jojo"] #centro, #barra[data-tema="sfa"] #centro, #barra[data-tema="lastblade"] #centro, #barra[data-tema="realbout"] #centro {
+    background: transparent; border: none; clip-path: none; }
+  #barra[data-tema="sf3"] .jogador.vencendo, #barra[data-tema="mk"] .jogador.vencendo, #barra[data-tema="kof"] .jogador.vencendo, #barra[data-tema="samsho"] .jogador.vencendo, #barra[data-tema="sf2"] .jogador.vencendo, #barra[data-tema="garou"] .jogador.vencendo, #barra[data-tema="vsav"] .jogador.vencendo, #barra[data-tema="mvc"] .jogador.vencendo, #barra[data-tema="jojo"] .jogador.vencendo, #barra[data-tema="sfa"] .jogador.vencendo, #barra[data-tema="lastblade"] .jogador.vencendo, #barra[data-tema="realbout"] .jogador.vencendo { background: transparent; }
+  #barra[data-tema="sf3"] .nome, #barra[data-tema="mk"] .nome, #barra[data-tema="kof"] .nome, #barra[data-tema="sf2"] .nome, #barra[data-tema="garou"] .nome, #barra[data-tema="vsav"] .nome, #barra[data-tema="mvc"] .nome, #barra[data-tema="jojo"] .nome, #barra[data-tema="sfa"] .nome, #barra[data-tema="lastblade"] .nome, #barra[data-tema="realbout"] .nome {
+    text-shadow: 0 2px 6px rgba(0,0,0,.95), 0 0 18px rgba(0,0,0,.7); }
+  #barra[data-tema="samsho"] .nome { color: #2a1a12;
+    text-shadow: 0 1px 0 rgba(255,250,235,.8); }
+  #barra[data-tema="samsho"] .personagem { color: #8a1f1f;
+    text-shadow: 0 1px 0 rgba(255,250,235,.8); }
+  #barra[data-tema="mk"] { --fundo1:#160607; --fundo2:#3d0a0d; --fundo3:#7a1418; --centro1:#0d0405; --centro2:#2b0709; }
+  #barra[data-tema="kof"] { --fundo1:#241103; --fundo2:#5c2a05; --fundo3:#9a4a08; --centro1:#180b02; --centro2:#402004; }
+  #barra[data-tema="sf2"] { --fundo1:#101d33; --fundo2:#1d3a66; --fundo3:#8a1f2d; --centro1:#0a1322; --centro2:#16294a; }
+  #barra[data-tema="garou"] { --fundo1:#0d1f16; --fundo2:#17402c; --fundo3:#1f6b45; --centro1:#08150e; --centro2:#102e1f; }
+  #barra[data-tema="samsho"] { --fundo1:#221a10; --fundo2:#4a3418; --fundo3:#7a551f; --centro1:#171008; --centro2:#33240f; }
+  #barra[data-tema="versus"] { --fundo1:#1a0b2e; --fundo2:#3b1470; --fundo3:#0e4d7a; --centro1:#100722; --centro2:#28104d; }
+
+  /* legibilidade sobre as artes */
+  #barra[data-tema] .identidade { background: radial-gradient(ellipse at center, rgba(0,0,0,.62) 0%, rgba(0,0,0,.45) 55%, rgba(0,0,0,0) 78%);
+    border-radius: 18px; padding: 6px 22px 10px; }
+  #barra[data-tema] .nome { text-shadow: 0 3px 8px rgba(0,0,0,.95), 0 0 22px rgba(0,0,0,.8); }
+  #barra[data-tema] .personagem { text-shadow: 0 2px 6px rgba(0,0,0,.95), 0 0 14px rgba(0,0,0,.8); }
+  #barra[data-tema] #placar { background: rgba(0,0,0,.68); border: 2px solid rgba(245,197,66,.85);
+    border-radius: 16px; padding: 2px 26px 6px; text-shadow: 0 3px 8px rgba(0,0,0,.95);
+    box-shadow: 0 6px 18px rgba(0,0,0,.55); }
+  #barra[data-tema] #formato { background: rgba(0,0,0,.68); border-radius: 999px;
+    padding: 1px 18px 3px; margin-top: 6px; text-shadow: 0 2px 6px rgba(0,0,0,.95); }
+  #barra[data-tema="samsho"] .identidade { background: radial-gradient(ellipse at center, rgba(255,250,235,.55) 0%, rgba(255,250,235,.32) 55%, rgba(255,250,235,0) 80%); }
+  #barra[data-tema="samsho"] .nome { text-shadow: 0 1px 0 rgba(255,250,235,.9), 0 0 14px rgba(255,250,235,.75); }
+  #barra[data-tema="samsho"] .personagem { text-shadow: 0 1px 0 rgba(255,250,235,.9), 0 0 10px rgba(255,250,235,.7); }
+  #status { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    background: rgba(20,16,31,.88); color: #ffd970; font-size: 22px; font-weight: 600;
+    padding: 8px 22px; border-radius: 999px; border: 1px solid #f5c542; display: none; }
+</style>
+</head>
+<body>
+  <div id="barra">
+    <div class="jogador p1" id="lado1">
+      <img class="bandeira oculta" id="bandeira1" alt="">
+      <div class="identidade"><div class="nome" id="nome1">Jogador 1</div><div class="personagem" id="personagem1"></div></div>
+      <div class="rank oculto" id="rank1">?</div>
+    </div>
+    <div id="centro">
+      <div id="placar"><span id="score1">0</span><span class="x">×</span><span id="score2">0</span></div>
+      <div id="formato">FightCade</div>
+    </div>
+    <div class="jogador p2" id="lado2">
+      <div class="rank oculto" id="rank2">?</div>
+      <div class="identidade"><div class="nome" id="nome2">Jogador 2</div><div class="personagem" id="personagem2"></div></div>
+      <img class="bandeira oculta" id="bandeira2" alt="">
+    </div>
+  </div>
+  <div id="vitoria"></div>
+  <div id="status"></div>
+<script>
+  var params = new URLSearchParams(location.search);
+  var demo = params.get('demo') === '1';
+  var mostrarStatus = demo || params.get('status') === '1';
+  var ultimoPlacar = '';
+  var ultimoScore1 = null, ultimoScore2 = null, ultimosNomes = '', ultimaTemPartida = false;
+
+  function aplicarRank(el, rank) {
+    var letra = (rank || '').toString().trim().toUpperCase().replace('RANK', '').trim();
+    if (/^[SABCDE]$/.test(letra)) {
+      el.textContent = letra;
+      el.className = 'rank ' + letra;
+    } else {
+      el.className = 'rank oculto';
+    }
+  }
+
+  function aplicarBandeira(el, pais, versao, rota) {
+    if (pais && versao) {
+      var src = rota + '?v=' + versao;
+      if (el.getAttribute('src') !== src) { el.setAttribute('src', src); }
+      el.alt = pais;
+      el.className = 'bandeira';
+    } else {
+      el.className = 'bandeira oculta';
+    }
+  }
+
+  function aplicarNome(el, nome) {
+    el.textContent = nome;
+    var tamanho = 48;
+    el.style.fontSize = tamanho + 'px';
+    while (tamanho > 20 && el.scrollWidth > el.clientWidth) {
+      tamanho -= 2;
+      el.style.fontSize = tamanho + 'px';
+    }
+  }
+
+  function mostrarVitoria(nome) {
+    var el = document.getElementById('vitoria');
+    el.innerHTML = '';
+    var rotulo = document.createElement('span');
+    rotulo.className = 'rotulo';
+    rotulo.textContent = 'Vit\u00f3ria ';
+    el.appendChild(rotulo);
+    el.appendChild(document.createTextNode(nome));
+    el.className = ''; void el.offsetWidth; el.className = 'mostrar';
+  }
+
+  function aplicarTema(codigo) {
+    var c = (codigo || '').toLowerCase(), tema = '';
+    if (/^sfiii|^sf3/.test(c)) { tema = 'sf3'; }
+    else if (/^(umk|mk)/.test(c)) { tema = 'mk'; }
+    else if (/^kof/.test(c)) { tema = 'kof'; }
+    else if (/^(sfa|sfz)/.test(c)) { tema = 'sfa'; }
+    else if (/^(sf2|ssf)/.test(c)) { tema = 'sf2'; }
+    else if (/^jojo/.test(c)) { tema = 'jojo'; }
+    else if (/^lastbl/.test(c)) { tema = 'lastblade'; }
+    else if (/^(rbff|fatfury|garou)/.test(c)) { tema = c.indexOf('garou') === 0 ? 'garou' : 'realbout'; }
+    else if (/^(samsho|samsh)/.test(c)) { tema = 'samsho'; }
+    else if (/^(vsav|vampire|nwarr|dstlk)/.test(c)) { tema = 'vsav'; }
+    else if (/^(mvc|xmcota|xmvsf|msh)/.test(c)) { tema = 'mvc'; }
+    document.getElementById('barra').setAttribute('data-tema', tema);
+  }
+
+  function aplicar(d) {
+    aplicarTema(d.jogo);
+    var temPartida = (d.emPartida !== false) && !!(d.nome1 || d.nome2);
+    document.getElementById('barra').className = temPartida ? 'visivel' : '';
+    aplicarNome(document.getElementById('nome1'), d.nome1 || 'Jogador 1');
+    aplicarNome(document.getElementById('nome2'), d.nome2 || 'Jogador 2');
+    document.getElementById('personagem1').textContent = d.personagem1 || '';
+    document.getElementById('personagem2').textContent = d.personagem2 || '';
+    document.getElementById('score1').textContent = d.score1 || '0';
+    document.getElementById('score2').textContent = d.score2 || '0';
+    document.getElementById('formato').textContent = d.formato || 'FightCade';
+    aplicarRank(document.getElementById('rank1'), d.rank1);
+    aplicarRank(document.getElementById('rank2'), d.rank2);
+    aplicarBandeira(document.getElementById('bandeira1'), d.pais1, d.bandeira1, 'bandeira1.png');
+    aplicarBandeira(document.getElementById('bandeira2'), d.pais2, d.bandeira2, 'bandeira2.png');
+    var s1 = parseInt(d.score1, 10) || 0, s2 = parseInt(d.score2, 10) || 0;
+    document.getElementById('lado1').className = 'jogador p1' + (s1 > s2 ? ' vencendo' : '');
+    document.getElementById('lado2').className = 'jogador p2' + (s2 > s1 ? ' vencendo' : '');
+    var nomesAgora = (d.partidaId || '') + '|' + (d.nome1 || '') + '|' + (d.nome2 || '');
+    if (nomesAgora !== ultimosNomes) { ultimosNomes = nomesAgora; ultimoScore1 = null; ultimoScore2 = null; }
+    if (temPartida && ultimaTemPartida && ultimoScore1 !== null && s1 > ultimoScore1 && d.nome1) { mostrarVitoria(d.nome1); }
+    else if (temPartida && ultimaTemPartida && ultimoScore2 !== null && s2 > ultimoScore2 && d.nome2) { mostrarVitoria(d.nome2); }
+    ultimoScore1 = s1; ultimoScore2 = s2; ultimaTemPartida = temPartida;
+    var placar = s1 + 'x' + s2;
+    if (ultimoPlacar && placar !== ultimoPlacar) {
+      var el = document.getElementById('placar');
+      el.className = ''; void el.offsetWidth; el.className = 'pulso';
+    }
+    ultimoPlacar = placar;
+    var st = document.getElementById('status');
+    if (mostrarStatus && d.status) { st.textContent = d.status; st.style.display = 'block'; }
+    else { st.style.display = 'none'; }
+  }
+
+  if (demo) {
+    var s = 0;
+    aplicar({ nome1: 'Targino', nome2: 'Oponente', score1: '6', score2: '4',
+      rank1: 'B', rank2: 'A', formato: 'FT10', personagem1: 'Urien', personagem2: 'Ibuki', jogo: params.get('tema') || 'sfiii3nr1',
+      status: 'Modo demonstracao - dados de exemplo' });
+    setInterval(function () {
+      s++;
+      aplicar({ nome1: 'Targino', nome2: 'Oponente',
+        score1: String(6 + (s % 3)), score2: String(4 + (s % 2)),
+        rank1: 'B', rank2: 'A', formato: 'FT10', personagem1: 'Urien', personagem2: 'Ibuki', jogo: params.get('tema') || 'sfiii3nr1',
+        status: 'Modo demonstracao - dados de exemplo' });
+    }, 3000);
+  } else {
+    function buscar() {
+      fetch('estado.json?t=' + Date.now())
+        .then(function (r) { return r.json(); })
+        .then(aplicar)
+        .catch(function () {
+          aplicar({ status: 'Servidor da overlay nao respondeu. Ele esta aberto?' });
+        });
+    }
+    buscar();
+    setInterval(buscar, 700);
+  }
+</script>
+</body>
+</html>
