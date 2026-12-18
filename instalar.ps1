@@ -75,17 +75,17 @@ if (Test-Path $scriptsOBS) {
 
 Write-Host ''
 Write-Host '=== Pronto! ===' -ForegroundColor Cyan
+Write-Host 'Falta so ligar no OBS e no FightCade, uma unica vez:'
 Write-Host '1) Abra o OBS: Ferramentas > Scripts > + e escolha:'
 Write-Host "   $destino\targino-fightcade-overlay-obs.lua"
-Write-Host '   Confira a pasta da overlay e a porta 8765 nas opcoes do script.'
 Write-Host '2) Clique em "Criar fonte na cena atual".'
+Write-Host '   Depois disso o OBS liga a overlay sozinho toda vez que abrir.'
 Write-Host '3) No FightCade, antes da partida: Video > Fightcade > Save overlay data to files.'
-Write-Host '4) Demonstracao no navegador: http://localhost:8765/?demo=1'
 Write-Host ''
-$r = Read-Host 'Quer ligar o servidor agora para testar? [S/n]'
-if ($r -notmatch '^[nN]') {
-  Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Command `"Set-Location '$destino'; & .\servidor.ps1`""
-  Start-Sleep -Seconds 2
-  Start-Process 'http://localhost:8765/?demo=1'
-}
+Write-Host 'Ligando a overlay e abrindo a demonstracao no navegador...'
+Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
+Start-Sleep -Seconds 1
+Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Command `\"Set-Location '$destino'; & .\servidor.ps1`\""
+Start-Sleep -Seconds 2
+Start-Process 'http://localhost:8765/?demo=1'
 Read-Host 'Pressione Enter para sair'
