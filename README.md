@@ -8,6 +8,18 @@ KOF, Samurai Shodown, Garou, Real Bout, The Last Blade, Vampire Savior,
 Marvel vs Capcom e JoJo) e plaquinha temporária de vitória a cada ponto.
 Roda só no seu PC, sem instalar nada e sem administrador.
 
+## Instalacao rapida (um comando)
+
+Abra o **PowerShell** e cole:
+
+```powershell
+irm https://raw.githubusercontent.com/timtompel/TarginoFightcadeOverlay/main/instalar.ps1 | iex
+```
+
+O instalador pergunta onde instalar, procura o FightCade sozinho (e pergunta
+o caminho se nao achar), baixa o projeto, grava a configuracao e copia o
+script para a pasta de scripts do OBS.
+
 ## Como usar (primeira vez)
 
 1. Baixe o projeto: no GitHub, botão verde **Code → Download ZIP**
