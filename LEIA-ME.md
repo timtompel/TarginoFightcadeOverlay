@@ -1,5 +1,20 @@
 # Targino FightCade Overlay para OBS
 
+## Instalacao em 1 comando (recomendado)
+
+Abra o PowerShell e cole:
+
+```powershell
+irm https://raw.githubusercontent.com/timtompel/TarginoFightcadeOverlay/main/instalar.ps1 | iex
+```
+
+O instalador baixa tudo, pergunta onde instalar (Enter = `D:\TarginoFightcadeOverlay`),
+acha seu FightCade, configura e copia o script pro OBS. Depois: no OBS,
+Ferramentas > Scripts > + escolha `targino-fightcade-overlay-obs.lua` e clique
+em "Criar fonte na cena atual". No FightCade, ligue
+Video > Fightcade > Save overlay data to files antes da partida.
+
+
 Overlay que mostra, durante a partida online no FightCade 2:
 **nome dos dois jogadores, bandeira do país, rank de cada um (E até S),
 personagem (quando o jogo grava) e o placar de vitórias da série (FT)**,
